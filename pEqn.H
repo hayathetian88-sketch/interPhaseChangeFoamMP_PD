@@ -115,8 +115,8 @@
         (
             fvc::div(phiHbyA) - fvm::laplacian(rAUf, p_rgh)
 	==
-                         -gR/rho*(pSat_- rho*gh - 2.0*sigma_/AveR)
-     	    +  fvm::Sp(gR/rho, p_rgh)
+                         -gR/rho2*(pSat_- rho*gh - 2.0*sigma_/AveR)
+     	    +  fvm::Sp(gR/rho2, p_rgh)
 	
 	
           );
