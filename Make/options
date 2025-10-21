@@ -1,0 +1,25 @@
+EXE_INC = \
+    -I/home/wada/OpenFOAM/wada-v2112/src/finiteVolume/lnInclude \
+    -I/home/wada/OpenFOAM/wada-v2112/src/meshTools/lnInclude \
+    -I/home/wada/OpenFOAM/wada-v2112/src/sampling/lnInclude \
+    -I/home/wada/OpenFOAM/wada-v2112/src/transportModels/twoPhaseMixture/lnInclude \
+    -I/home/wada/OpenFOAM/wada-v2112/src/transportModels \
+    -I/home/wada/OpenFOAM/wada-v2112/src/transportModels/incompressible/lnInclude \
+    -I/home/wada/OpenFOAM/wada-v2112/src/transportModels/interfaceProperties/lnInclude \
+    -I/home/wada/OpenFOAM/wada-v2112/src/TurbulenceModels/turbulenceModels/lnInclude \
+    -I/home/wada/OpenFOAM/wada-v2112/src/TurbulenceModels/incompressible/lnInclude \
+    -IphaseChangeTwoPhaseMixtures/lnInclude
+
+EXE_LIBS = \
+    -L$(FOAM_USER_LIBBIN) \
+    -lfiniteVolume \
+    -lfvOptions \
+    -lmeshTools \
+    -lsampling \
+    -lphaseChangeTwoPhaseMixtures \
+    -ltwoPhaseMixture \
+    -linterfaceProperties \
+    -ltwoPhaseProperties \
+    -lincompressibleTransportModels \
+    -lturbulenceModels \
+    -lincompressibleTurbulenceModels
