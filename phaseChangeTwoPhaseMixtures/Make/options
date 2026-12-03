@@ -1,9 +1,9 @@
 EXE_INC = \
-    -I/home/wada/OpenFOAM/wada-v2112/src/transportModels/twoPhaseMixture/lnInclude \
-    -I/home/wada/OpenFOAM/wada-v2112/src/transportModels \
-    -I/home/wada/OpenFOAM/wada-v2112/src/meshTools/lnInclude \
-    -I/home/wada/OpenFOAM/wada-v2112/src/transportModels/incompressible/lnInclude \
-    -I/home/wada/OpenFOAM/wada-v2112/src/finiteVolume/lnInclude
+    -I$(LIB_SRC)/transportModels/twoPhaseMixture/lnInclude \
+    -I$(LIB_SRC)/transportModels \
+    -I$(LIB_SRC)/meshTools/lnInclude \
+    -I$(LIB_SRC)/transportModels/incompressible/lnInclude \
+    -I$(LIB_SRC)/finiteVolume/lnInclude
 
 LIB_LIBS = \
     -L$(FOAM_USER_LIBBIN) \

@@ -86,7 +86,7 @@
                 phi,
                 upwind<scalar>(mesh, phi)
             ).fvmDiv(phi, F0)
-          - fvm::SuSp(divU, F0)
+          + fvm::SuSp(-divU, F0)
          ==
             fx0 - fvm::SuSp(4.0/3.0*constant::mathematical::pi*fx3,F0)
         );
@@ -107,7 +107,7 @@
                 phi,
                 upwind<scalar>(mesh, phi)
             ).fvmDiv(phi, F1)
-          - fvm::SuSp(divU, F1)
+          + fvm::SuSp(-divU, F1)
          ==
             fx1- fvm::SuSp(4.0/3.0*constant::mathematical::pi*fx3,F1)
         );
@@ -134,7 +134,7 @@
                 phi,
                 upwind<scalar>(mesh, phi)
             ).fvmDiv(phi, F2)
-          - fvm::SuSp(divU, F2)
+          + fvm::SuSp(-divU, F2)
          ==
             fx2- fvm::SuSp(4.0/3.0*constant::mathematical::pi*fx3,F2)
 
@@ -177,7 +177,7 @@
                 phi,
                 upwind<scalar>(mesh, phi)
             ).fvmDiv(phi, F3)
-          - fvm::SuSp(divU, F3)
+          + fvm::SuSp(-divU, F3)
          ==
            fx3
         );

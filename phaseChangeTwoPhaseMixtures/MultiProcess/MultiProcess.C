@@ -83,7 +83,7 @@ Foam::phaseChangeTwoPhaseMixtures::MultiProcess::AveR
     const volScalarField& F1
 ) const
 {
-      return ((N0_*r0_*r0_/3)+F1)/((N0_*r0_/3)+F0);
+      return ((N0_*r0_*r0_/3.0)+F1)/((N0_*r0_/3.0)+F0);
 }
 
 
@@ -132,9 +132,9 @@ Foam::phaseChangeTwoPhaseMixtures::MultiProcess::mDotAlphal() const
 
     return Pair<tmp<volScalarField>>
     (
-        Cg_*pos(p0_-p-2*sigma_/AveR)*sqrt(2/3/rho1()),
+        Cg_*pos(pSat()-p-2*sigma_/AveR)*sqrt(2.0/3.0/rho1()),
 
-        Cl_*neg(p0_-p-2*sigma_/AveR)*sqrt(2/3/rho1())
+        Cl_*neg(pSat()-p-2*sigma_/AveR)*sqrt(2.0/3.0/rho1())
     );
 }
 
@@ -153,16 +153,16 @@ Foam::phaseChangeTwoPhaseMixtures::MultiProcess::mDotP() const
 
     return Pair<tmp<volScalarField>>
     (
-        -4/3*constant::mathematical::pi*(rho1()-rho2())*3*F2
-	*sCoeff*Cg_*pos(p0_-p-2*sigma_/AveR)
-	*0.8164965*sqrt(1/rho1()/((mag(p0_-p-2*sigma_/AveR))+0.01*p0_)),
+        -4.0/3.0*constant::mathematical::pi*(rho1()-rho2())*3*F2
+	*sCoeff*Cg_*pos(pSat()-p-2.0*sigma_/AveR)
+	*0.8164965*sqrt(1.0/rho1()/((mag(pSat()-p-2.0*sigma_/AveR))+0.01*pSat())),
 //	-4/3*constant::mathematical::pi*rho1()*limitedAlpha1*N0_*r0_*r0_*r0_
 //	*sCoeff*Cg_*pos(p0_-p-2*sigma_/r0_)
 //	*0.8164965*sqrt(1/rho1()/mag(p0_-p-2*sigma_/r0_))*jswitch,
 
-        4/3*constant::mathematical::pi*(rho1()-rho2())*3*F2
-	*sCoeff*Cl_*neg(p0_-p-2*sigma_/AveR)
-	*0.8164965*sqrt(1/rho1()/((mag(p0_-p-2*sigma_/AveR))+0.01*p0_))
+        4.0/3.0*constant::mathematical::pi*(rho1()-rho2())*3*F2
+	*sCoeff*Cl_*neg(pSat()-p-2.0*sigma_/AveR)
+	*0.8164965*sqrt(1.0/rho1()/((mag(pSat()-p-2.0*sigma_/AveR))+0.01*pSat()))
 //	+4/3*constant::mathematical::pi*rho1()*limitedAlpha1*N0_*r0_*r0_*r0_
 //	*sCoeff*Cl_*neg(p0_-p-2*sigma_/r0_)
 //	*0.8164965*sqrt(1/rho1()/mag(p0_-p-2*sigma_/r0_))*jswitch  
