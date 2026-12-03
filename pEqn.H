@@ -82,7 +82,7 @@
 	-4.0/3.0*constant::mathematical::pi*(rho1-rho2)*3.0*F2*alpha1
 //	 /(alpha0_+alpha1*(1.0-alpha1))
 	*sCoeff*(Cg_*pos(pSat_-p_rgh-2.0*sigma_/AveR) + Cl_*neg(pSat_-p_rgh-2.0*sigma_/AveR))
-	*0.8164965*sqrt(1.0/rho1/mag(pSat_+rho*gh-p_rgh-2.0*sigma_/AveR))
+	*0.8164965*sqrt(1.0/rho1/(mag(pSat_+rho*gh-p_rgh-2.0*sigma_/AveR)+0.01*pSat_))
 	);
 
 
