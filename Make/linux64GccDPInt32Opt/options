@@ -1,6 +1,6 @@
 # 1 "Make/options"
-# 1 "<組み込み>"
-# 1 "<コマンドライン>"
+# 1 "<built-in>"
+# 1 "<command-line>"
 
 
 
@@ -33,9 +33,9 @@
 
 
 
-# 6 "<コマンドライン>" 2
+# 6 "<command-line>" 2
 # 1 "Make/options"
 EXE_INC = -I/home/wada/OpenFOAM/wada-v2112/src/finiteVolume/lnInclude -I/home/wada/OpenFOAM/wada-v2112/src/meshTools/lnInclude -I/home/wada/OpenFOAM/wada-v2112/src/sampling/lnInclude -I/home/wada/OpenFOAM/wada-v2112/src/transportModels/twoPhaseMixture/lnInclude -I/home/wada/OpenFOAM/wada-v2112/src/transportModels -I/home/wada/OpenFOAM/wada-v2112/src/transportModels/incompressible/lnInclude -I/home/wada/OpenFOAM/wada-v2112/src/transportModels/interfaceProperties/lnInclude -I/home/wada/OpenFOAM/wada-v2112/src/TurbulenceModels/turbulenceModels/lnInclude -I/home/wada/OpenFOAM/wada-v2112/src/TurbulenceModels/incompressible/lnInclude -IphaseChangeTwoPhaseMixtures/lnInclude
 # 12 "Make/options"
 
-EXE_LIBS = -L$(FOAM_USER_LIBBIN) -lfiniteVolume -lfvOptions -lmeshTools -lsampling -lphaseChangeTwoPhaseMixtures -ltwoPhaseMixture -linterfaceProperties -ltwoPhaseProperties -lincompressibleTransportModels -lturbulenceModels -lincompressibleTurbulenceModels
+EXE_LIBS = -L$(FOAM_USER_LIBBIN) -lfiniteVolume -lfvOptions -lmeshTools -lsampling -lphaseChangeTwoPhaseMixtures_v2026_MP_1203 -ltwoPhaseMixture -linterfaceProperties -ltwoPhaseProperties -lincompressibleTransportModels -lturbulenceModels -lincompressibleTurbulenceModels
