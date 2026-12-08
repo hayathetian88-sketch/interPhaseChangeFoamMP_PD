@@ -1,5 +1,6 @@
 {	
-
+    surfaceScalarField phiB("phiB", phi + phiVs);
+    volScalarField divUb("divUb", fvc::div(phiB));
 
 	F0 = M0*alpha1;
 	F1 = M1*alpha1;
@@ -14,6 +15,7 @@
       ? fvc::div(phi + mesh.phi())
       : fvc::div(phi)
     );
+    
 
 
 
@@ -83,10 +85,10 @@
           + fv::gaussConvectionScheme<scalar>
             (
                 mesh,
-                phi,
-                upwind<scalar>(mesh, phi)
-            ).fvmDiv(phi, F0)
-          + fvm::SuSp(-divU, F0)
+                phiB,
+                upwind<scalar>(mesh, phiB)
+            ).fvmDiv(phiB, F0)
+          + fvm::SuSp(-divUb, F0)
          ==
             fx0 - fvm::SuSp(4.0/3.0*constant::mathematical::pi*fx3,F0)
         );
@@ -104,10 +106,10 @@
           + fv::gaussConvectionScheme<scalar>
             (
                 mesh,
-                phi,
-                upwind<scalar>(mesh, phi)
-            ).fvmDiv(phi, F1)
-          + fvm::SuSp(-divU, F1)
+                phiB,
+                upwind<scalar>(mesh, phiB)
+            ).fvmDiv(phiB, F1)
+          + fvm::SuSp(-divUb, F1)
          ==
             fx1- fvm::SuSp(4.0/3.0*constant::mathematical::pi*fx3,F1)
         );
@@ -131,10 +133,10 @@
           + fv::gaussConvectionScheme<scalar>
             (
                 mesh,
-                phi,
-                upwind<scalar>(mesh, phi)
-            ).fvmDiv(phi, F2)
-          + fvm::SuSp(-divU, F2)
+                phiB,
+                upwind<scalar>(mesh, phiB)
+            ).fvmDiv(phiB, F2)
+          + fvm::SuSp(-divUb, F2)
          ==
             fx2- fvm::SuSp(4.0/3.0*constant::mathematical::pi*fx3,F2)
 
@@ -174,10 +176,10 @@
           + fv::gaussConvectionScheme<scalar>
             (
                 mesh,
-                phi,
-                upwind<scalar>(mesh, phi)
-            ).fvmDiv(phi, F3)
-          + fvm::SuSp(-divU, F3)
+                phiB,
+                upwind<scalar>(mesh, phiB)
+            ).fvmDiv(phiB, F3)
+          + fvm::SuSp(-divUb, F3)
          ==
            fx3
         );

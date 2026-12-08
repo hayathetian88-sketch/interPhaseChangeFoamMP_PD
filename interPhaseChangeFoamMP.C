@@ -146,11 +146,12 @@ int main(int argc, char *argv[])
 	// Averaged bubble radius
 	volScalarField AveR("AveR", ((N0_*r0_*r0_/3)+F1)/((N0_*r0_/3)+F0));
 
-
+        // --- Solving slip velocity equation
+            #include "VsEqn.H"
         // --- Solving momentum equations
             #include "MPEqn.H"
 
-
+        
 
 //    Info<< "\DebugInfo_1\n" << endl;
             

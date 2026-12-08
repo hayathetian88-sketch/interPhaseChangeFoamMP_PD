@@ -16,6 +16,23 @@
  //Info<< "\DebugInfo_PEqn_2\n" << endl;
     adjustPhi(phiHbyA, U, p_rgh);
 
+    // 1. 面上の Ksf を直接使って Dslipf を構築（セル中心への2重補間ボケを排除）
+    surfaceScalarField cSlipf
+    (
+        "cSlipf",
+        fvc::interpolate(limitedAlpha1*(1.0 - limitedAlpha1)*((rho1 - rho2)/rho))
+    );
+    surfaceScalarField Dslipf("Dslipf", cSlipf * Ksf);
+
+    // 非結合境界（壁面・流入出など）ではスリップ流束が 0 になるよう Dslipf = 0 に固定
+    forAll(Dslipf.boundaryField(), patchi)
+    {
+        if (!mesh.boundary()[patchi].coupled())
+        {
+            Dslipf.boundaryFieldRef()[patchi] = 0.0;
+        }
+    }
+
     surfaceScalarField phig
     (
         (
@@ -117,15 +134,21 @@
 	==
                          -gR/rho*(pSat_- rho*gh - 2.0*sigma_/AveR)
      	    +  fvm::Sp(gR/rho, p_rgh)
-	
-	
           );
-
+        
+        fvScalarMatrix pSlipEqn
+        (
+        - fvm::laplacian(Dslipf, p_rgh)
+        );
  //Info<< "\DebugInfo_PEqn_7\n" << endl;
 
        p_rghEqn.setReference(pRefCell, pRefValue);
 
-        p_rghEqn.solve(mesh.solver(p_rgh.select(pimple.finalInnerIter())));
+       solve
+       (
+           p_rghEqn + pSlipEqn,
+           mesh.solver(p_rgh.select(pimple.finalInnerIter()))
+       );
 
 //    Info<< "p_rgh = "
 //       << p_rgh.weightedAverage(mesh.V()).value()
@@ -140,6 +163,24 @@
         if (pimple.finalNonOrthogonalIter())
         {
             phi = phiHbyA + p_rghEqn.flux();
+
+            // 陰的に解かれたスリップフラックス (-Dslipf * snGrad(p_rgh) * magSf)
+            pslipf = pSlipEqn.flux();
+            pslipdiv = fvc::div(pslipf);
+
+            // 【重要】新しい圧力場 p_rgh に合わせて phiVs と Vs も同期させる
+            // これにより次ステップの alphaEqn での pslipf と phiVs の不整合が完全に消える
+            phiVs = -Ksf * fvc::snGrad(p_rgh) * mesh.magSf();
+            forAll(phiVs.boundaryField(), patchi)
+            {
+                if (!mesh.boundary()[patchi].coupled())
+                {
+                    phiVs.boundaryFieldRef()[patchi] = 0.0;
+                }
+            }
+            Vs = fvc::reconstruct(phiVs);
+            Vs.correctBoundaryConditions();
+            pcoeff = ((rho1 - rho2)/rho)*Vs;
 
             U = HbyA + rAU*fvc::reconstruct((phig + p_rghEqn.flux())/rAUf);
             U.correctBoundaryConditions();

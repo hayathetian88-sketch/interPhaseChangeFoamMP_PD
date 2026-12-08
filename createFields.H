@@ -117,8 +117,149 @@ IOobject alphaPhi10Header
     IOobject::NO_WRITE
 );
 
+volScalarField Ks
+(
+    IOobject
+    (
+        "Ks",
+        runTime.timeName(),
+        mesh,
+        IOobject::NO_READ,
+        IOobject::NO_WRITE
+    ),
+    mesh,
+    dimensionedScalar("Ks", dimVelocity/(dimPressure/dimLength), 0.0)
+);
 
+surfaceScalarField Ksf
+(
+    IOobject
+    (
+        "Ksf",
+        runTime.timeName(),
+        mesh,
+        IOobject::NO_READ,
+        IOobject::NO_WRITE
+    ),
+    mesh,
+    dimensionedScalar("Ksf", dimVelocity/(dimPressure/dimLength), 0.0)
+);
 
+volScalarField limitedAlpha1
+(
+    IOobject
+    (
+        "limitedAlpha1",
+        runTime.timeName(),
+        mesh,
+        IOobject::NO_READ,
+        IOobject::NO_WRITE
+    ),
+    min(max(alpha1, scalar(1e-8)), scalar(1))
+);
+
+volVectorField Vs
+(
+    IOobject
+    (
+        "Vs",
+        runTime.timeName(),
+        mesh,
+        IOobject::MUST_READ,
+        IOobject::AUTO_WRITE
+    ),
+    mesh
+);
+
+surfaceScalarField phiVs
+(
+    IOobject
+    (
+        "phiVs",
+        runTime.timeName(),
+        mesh,
+        IOobject::NO_READ,
+        IOobject::NO_WRITE
+    ),
+    fvc::flux(Vs)
+);
+
+forAll(phiVs.boundaryField(), patchi)
+{
+    if (!mesh.boundary()[patchi].coupled())
+    {
+        phiVs.boundaryFieldRef()[patchi] = 0.0;
+    }
+}
+
+volVectorField pcoeff
+(
+    IOobject
+    (
+        "pcoeff",
+        runTime.timeName(),
+        mesh,
+        IOobject::NO_READ,
+        IOobject::NO_WRITE
+    ),
+    ((rho1 - rho2)/rho)*Vs
+);
+
+surfaceScalarField pslipf
+(
+    IOobject
+    (
+        "pslipf",
+        runTime.timeName(),
+        mesh,
+        IOobject::NO_READ,
+        IOobject::NO_WRITE
+    ),
+    fvc::flux(pcoeff * limitedAlpha1 * (1.0 - limitedAlpha1))
+);
+
+forAll(pslipf.boundaryField(), patchi)
+{
+    if (!mesh.boundary()[patchi].coupled())
+    {
+        pslipf.boundaryFieldRef()[patchi] = 0.0;
+    }
+}
+
+volScalarField Reb
+(
+    IOobject("Reb", runTime.timeName(), mesh, IOobject::NO_READ, IOobject::AUTO_WRITE),
+    mesh,
+    dimensionedScalar("Reb", dimless, 0.0)
+);
+
+volScalarField pslipdiv
+(
+    IOobject
+    (
+        "pslipdiv",
+        runTime.timeName(),
+        mesh,
+        IOobject::NO_READ,
+        IOobject::AUTO_WRITE // 時間ディレクトリに出力
+    ),
+    mesh,
+    dimensionedScalar("pslipdiv", dimless/dimTime, 0.0) // 次元は [1/(Pa・s)]
+);
+
+volVectorField taus
+(
+    IOobject
+    (
+        "taus",
+        runTime.timeName(),
+        mesh,
+        IOobject::NO_READ,
+        IOobject::AUTO_WRITE
+    ),
+    mesh,
+    dimensionedVector("taus", dimForce/dimVolume, vector::zero)
+);
 
 //MP model 
 
