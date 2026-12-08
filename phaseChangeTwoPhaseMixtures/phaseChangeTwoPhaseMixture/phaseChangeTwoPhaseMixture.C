@@ -82,7 +82,6 @@ bool Foam::phaseChangeTwoPhaseMixture::read()
     {
         phaseChangeTwoPhaseMixtureCoeffs_ = optionalSubDict(type() + "Coeffs");
         readEntry("pSat", pSat_);
-        phaseChangeTwoPhaseMixtureCoeffs_.readEntry("nuw", nuw_);
 
         return true;
     }

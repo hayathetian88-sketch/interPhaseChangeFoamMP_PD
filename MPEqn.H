@@ -272,16 +272,13 @@
 
 
 	alpha1 = 1.0-4.0/3.0*constant::mathematical::pi*F3;
-	alpha1 =   max(alpha1, 0.);
+	alpha1 =   max(alpha1, 0.0);
         alpha2 = 1.0 - alpha1;
 
 
 	rhoPhi = talphaPhi()*(rho1 - rho2) + phi*rho2;
 
-
-
-
-    	rho = rho1*alpha1+rho2*alpha2;
+    rho = rho1*alpha1+rho2*alpha2;
 	M0 = F0/alpha1;
 	M1 = F1/alpha1;
 	M2 = F2/alpha1;

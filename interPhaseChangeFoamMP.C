@@ -150,7 +150,7 @@ int main(int argc, char *argv[])
             #include "VsEqn.H"
         // --- Solving momentum equations
             #include "MPEqn.H"
-
+            limitedAlpha1 = min(max(alpha1, scalar(1e-8)), scalar(1));
         
 
 //    Info<< "\DebugInfo_1\n" << endl;
