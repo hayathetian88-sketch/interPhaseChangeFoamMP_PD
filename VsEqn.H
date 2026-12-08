@@ -6,7 +6,14 @@
     const scalar CDhigh        = 0.44;   // Re_b > ReSwitch での C_D
     // -----------------------------------------------------------------
 
-    const dimensionedScalar& nu = mixture->nuw();
+    // liquid kinematic viscosity, read from the liquid phase sub-dictionary
+    // of transportProperties (e.g. water { nu ...; })
+    const dimensionedScalar nu
+    (
+        "nu",
+        dimViscosity,
+        mixture->subDict(mixture->phase1Name())
+    );
 
     // 面直交勾配 snGrad(p_rgh) から再構成した圧力勾配（チェッカーボード振動を含まない）
     surfaceScalarField snGradp("snGradp", fvc::snGrad(p_rgh));

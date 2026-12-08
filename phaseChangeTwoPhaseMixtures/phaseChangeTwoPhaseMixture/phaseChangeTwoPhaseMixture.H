@@ -69,7 +69,6 @@ protected:
         //- Saturation vapour pressure
         dimensionedScalar pSat_;
 
-        dimensionedScalar nuw_;
     // Private Member Functions
 
         //- No copy construct
@@ -133,11 +132,6 @@ public:
             return pSat_;
         }
 
-        const dimensionedScalar& nuw() const
-        {
-            return nuw_;
-        }
-        virtual tmp<volScalarField> rRb(const volScalarField& limitedAlpha1) const = 0;
         //- Return the mass condensation and vaporisation rates as a
         //  coefficient to multiply (1 - alphal) for the condensation rate
         //  and a coefficient to multiply  alphal for the vaporisation rate

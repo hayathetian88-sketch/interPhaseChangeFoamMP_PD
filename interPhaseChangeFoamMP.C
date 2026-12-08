@@ -151,6 +151,10 @@ int main(int argc, char *argv[])
         // --- Solving momentum equations
             #include "MPEqn.H"
 
+            // keep limitedAlpha1 in step with the updated alpha1
+            // (used by VsEqn.H, UEqn.H and pEqn.H)
+            limitedAlpha1 = min(max(alpha1, scalar(1e-8)), scalar(1));
+
         
 
 //    Info<< "\DebugInfo_1\n" << endl;
