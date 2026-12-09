@@ -147,7 +147,10 @@ int main(int argc, char *argv[])
 	volScalarField AveR("AveR", ((N0_*r0_*r0_/3)+F1)/((N0_*r0_/3)+F0));
 
         // --- Solving slip velocity equation
+        if (pimple.firstIter())
+        {
             #include "VsEqn.H"
+        }
         // --- Solving momentum equations
             #include "MPEqn.H"
             limitedAlpha1 = min(max(alpha1, scalar(1e-8)), scalar(1));

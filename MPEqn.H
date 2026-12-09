@@ -2,13 +2,6 @@
     surfaceScalarField phiB("phiB", phi + phiVs);
     volScalarField divUb("divUb", fvc::div(phiB));
 
-	F0 = M0*alpha1;
-	F1 = M1*alpha1;
-	F2 = M2*alpha1;
-	F3 = M3*alpha1;
-
-
-
     volScalarField divU
     (
         mesh.moving()
@@ -254,18 +247,20 @@
 //        << "  Min(" << FX0.name() << ") = " << min(FX0).value()
 //        << "  Max(" << FX0.name() << ") = " << max(FX0).value()
 //        << endl;
-
-    tmp<surfaceScalarField> talphaPhi;
-
-	F3  =   max(F3, zero_F3);
-
-	forAll(F3, cellI)
+    const scalar alphaMin = 1e-5;
+    F3 = min
+    (
+        max(F3, zero_F3),
+        dimensionedScalar(dimless, 3.0/(4.0*constant::mathematical::pi)*(1.0 - alphaMin))
+    );
+    forAll(F3, cellI)
 	{
 	if (F2[cellI] == 0)
 	F3[cellI]=0;
 	}
 
- 
+    tmp<surfaceScalarField> talphaPhi;
+
     dimensionedScalar dimCorrFlux("dimCorrFlux", dimless/dimVelocity/dimArea, 1);
         talphaPhi  =  1.0*phi - 4.0/3.0*constant::mathematical::pi*F3Eqn.flux();
     dimensionedScalar dimCorrFlux2("dimCorrFlux", dimArea*dimVelocity, 1);
@@ -279,10 +274,10 @@
 	rhoPhi = talphaPhi()*(rho1 - rho2) + phi*rho2;
 
     rho = rho1*alpha1+rho2*alpha2;
-	M0 = F0/alpha1;
-	M1 = F1/alpha1;
-	M2 = F2/alpha1;
-	M3 = F3/alpha1;
+	M0 = F0/max(alpha1, alphaMin);
+	M1 = F1/max(alpha1, alphaMin);
+	M2 = F2/max(alpha1, alphaMin);
+	M3 = F3/max(alpha1, alphaMin);
 
 }
 

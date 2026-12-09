@@ -374,4 +374,9 @@ volScalarField F3
         mesh
 );
 
+F0 = M0*alpha1;
+F1 = M1*alpha1;
+F2 = M2*alpha1;
+F3 = M3*alpha1;
+
 
