@@ -1,5 +1,5 @@
 {	
-    surfaceScalarField phiB("phiB", phi + phiVs);
+    surfaceScalarField phiB("phiB", phi + fvc::interpolate(limitedAlpha1*rho1/rho)*phiVs);
     volScalarField divUb("divUb", fvc::div(phiB));
 
     volScalarField divU
@@ -262,7 +262,7 @@
     tmp<surfaceScalarField> talphaPhi;
 
     dimensionedScalar dimCorrFlux("dimCorrFlux", dimless/dimVelocity/dimArea, 1);
-        talphaPhi  =  1.0*phi - 4.0/3.0*constant::mathematical::pi*F3Eqn.flux();
+        talphaPhi  =  (phi + pslipf) - 4.0/3.0*constant::mathematical::pi*F3Eqn.flux();
     dimensionedScalar dimCorrFlux2("dimCorrFlux", dimArea*dimVelocity, 1);
 
 
@@ -271,7 +271,7 @@
         alpha2 = 1.0 - alpha1;
 
 
-	rhoPhi = talphaPhi()*(rho1 - rho2) + phi*rho2;
+	rhoPhi = talphaPhi()*(rho1 - rho2) + (phi+ pslipf)*rho2;
 
     rho = rho1*alpha1+rho2*alpha2;
 	M0 = F0/max(alpha1, alphaMin);
