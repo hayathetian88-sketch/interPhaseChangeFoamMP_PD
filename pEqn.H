@@ -33,6 +33,16 @@
         }
     }
 
+    // 滑り速度の慣性による持ち越し分（VsEqn.H の phiVsHbyA）に対応するスリップ流束
+    surfaceScalarField phiSlipHbyA("phiSlipHbyA", cSlipf*phiVsHbyA);
+    forAll(phiSlipHbyA.boundaryField(), patchi)
+    {
+        if (!mesh.boundary()[patchi].coupled())
+        {
+            phiSlipHbyA.boundaryFieldRef()[patchi] = 0.0;
+        }
+    }
+
     surfaceScalarField phig
     (
         (
@@ -135,9 +145,12 @@
      	    +  fvm::Sp(gR/rho, p_rgh)
           );
         
+        // スリップ流束 = cSlipf*phiVs
+        //   = cSlipf*phiVsHbyA（慣性の持ち越し分, 陽的） - Dslipf*snGrad(p_rgh)*|Sf|（陰的）
         fvScalarMatrix pSlipEqn
         (
-        - fvm::laplacian(Dslipf, p_rgh)
+            fvc::div(phiSlipHbyA)
+          - fvm::laplacian(Dslipf, p_rgh)
         );
  //Info<< "\DebugInfo_PEqn_7\n" << endl;
 
@@ -163,13 +176,14 @@
         {
             phi = phiHbyA + p_rghEqn.flux();
 
-            // 陰的に解かれたスリップフラックス (-Dslipf * snGrad(p_rgh) * magSf)
-            pslipf = pSlipEqn.flux();
+            // スリップフラックス = 陽的な持ち越し分 + 陰的に解かれた分 (-Dslipf * snGrad(p_rgh) * magSf)
+            pslipf = phiSlipHbyA + pSlipEqn.flux();
             pslipdiv = fvc::div(pslipf);
 
             // 【重要】新しい圧力場 p_rgh に合わせて phiVs と Vs も同期させる
             // これにより次ステップの alphaEqn での pslipf と phiVs の不整合が完全に消える
-            phiVs = -Ksf * fvc::snGrad(p_rgh) * mesh.magSf();
+            // VsEqn.H の時間発展式: phiVs = phiVsHbyA - Ksf*snGrad(p_rgh)*|Sf|
+            phiVs = phiVsHbyA - Ksf * fvc::snGrad(p_rgh) * mesh.magSf();
             forAll(phiVs.boundaryField(), patchi)
             {
                 if (!mesh.boundary()[patchi].coupled())

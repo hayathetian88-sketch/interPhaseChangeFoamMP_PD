@@ -192,6 +192,24 @@ forAll(phiVs.boundaryField(), patchi)
     }
 }
 
+// 滑り速度の時間発展式で phiVs.oldTime() を使うため、旧時刻値の保存を有効にする
+phiVs.oldTime();
+
+// 滑り速度の慣性による持ち越し分の面フラックス（VsEqn.H で設定）
+surfaceScalarField phiVsHbyA
+(
+    IOobject
+    (
+        "phiVsHbyA",
+        runTime.timeName(),
+        mesh,
+        IOobject::NO_READ,
+        IOobject::NO_WRITE
+    ),
+    mesh,
+    dimensionedScalar(dimVolume/dimTime, Zero)
+);
+
 volVectorField pcoeff
 (
     IOobject

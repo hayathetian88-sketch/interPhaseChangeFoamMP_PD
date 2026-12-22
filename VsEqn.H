@@ -1,10 +1,29 @@
 {
-    // --- 設定 ---------------------------------------------------------
-    const scalar tolNewton     = 1e-6;   // ニュートン法の相対残差の許容値
-    const label  maxIterNewton = 50;     // 反復上限
-    const scalar ReSwitch      = 1000;   // C_D を切り替える Re_b
-    const scalar CDhigh        = 0.44;   // Re_b > ReSwitch での C_D
-    // -----------------------------------------------------------------
+    // =====================================================================
+    //  滑り速度 Vs の時間発展式（気泡の相対運動方程式）
+    //
+    //    mEff dVs/dt = - sqrt(alpha1) grad(p_rgh) - K Vs
+    //
+    //    mEff = rho2 + CA*rho1                 （仮想質量を含む有効質量）
+    //    K    = 9 rho1 nu/(2 R^2) * max(1 + 0.15 Re^0.687, 0.44 Re/24)
+    //           （Schiller-Naumann: C_D = max(24/Re (1+0.15 Re^0.687), 0.44)）
+    //    Re   = 2 R |Vs| / nu                   （前反復の Vs で評価して抗力を線形化）
+    //    R    = AveR
+    //
+    //  定常 (dVs/dt = 0) では従来の終端速度（Stokes 側 S0 / C_D=0.44 側 sN）と一致する。
+    //
+    //  Euler 陰解法で離散化すると
+    //    Vs = As*Vs^n - Bs*grad(p_rgh)
+    //    As = (mEff/dt)/(mEff/dt + K),   Bs = sqrt(alpha1)/(mEff/dt + K)
+    //  となる。面フラックスで書いて
+    //    phiVs = phiVsHbyA - Ksf*snGrad(p_rgh)*|Sf|
+    //    phiVsHbyA = interpolate(As)*phiVs^n,   Ksf = interpolate(Bs)
+    //  とし、-Ksf*snGrad(p_rgh) の部分は pEqn で圧力と連立して陰的に解く。
+    //
+    //  Vs^n には phiVs.oldTime()（前時間ステップ終了時の面フラックス）を使うので、
+    //  PIMPLE の外部反復ごとに呼んでも時間離散は崩れない。
+    //  K, Bs は alpha1, AveR, |Vs| に依存するので外部反復ごとに更新する。
+    // =====================================================================
 
     const dimensionedScalar nu
     (
@@ -13,64 +32,45 @@
         mixture->subDict(mixture->phase1Name())
     );
 
-    // 面直交勾配 snGrad(p_rgh) から再構成した圧力勾配（チェッカーボード振動を含まない）
-    surfaceScalarField snGradp("snGradp", fvc::snGrad(p_rgh));
-    volVectorField gradp("gradp", fvc::reconstruct(snGradp * mesh.magSf()));
-    volScalarField magGradp("magGradp", mag(gradp));
-
-    const dimensionedScalar sm("sm", dimVelocity, SMALL);
-    const dimensionedScalar zeroV("zeroV", dimVelocity, 0.0);
-
-    // (1) 低 Re 側: C_D = 24(1+0.15Re^0.687)/Re
-    volScalarField S0
+    // 仮想質量係数（transportProperties の MultiProcessCoeffs に CA があれば使う）
+    const dimensionedScalar CA
     (
-        "S0",
-        (2.0/9.0)*sqrt(limitedAlpha1)*magGradp*sqr(AveR)/(rho1*nu)
-    );
-    volScalarField a("a", 2.0*AveR/(nu));      // Re_b = a*s
-
-    // (2) 高 Re 側: C_D = 0.44 の閉じた式
-    volScalarField sN
-    (
-        "sN",
-        sqrt
-        (
-            (8.0/(3.0*CDhigh))*sqrt(limitedAlpha1)*magGradp*AveR/(rho1)
-        )
+        dimensionedScalar::getOrDefault("CA", MPCoeffs_, dimless, 0.5)
     );
 
-    const volScalarField hi("hi", pos(a*sN - scalar(ReSwitch)));
+    const dimensionedScalar mEff("mEff", rho2 + CA*rho1);
+    const dimensionedScalar mByDt("mByDt", mEff/runTime.deltaT());
 
-    volScalarField s("s", S0);
-    label  nIter  = 0;
-    scalar maxRel = 0;
+    // 前反復の Vs で Re_b を評価
+    Reb = 2.0*AveR*mag(Vs)/nu;
 
-    for (; nIter < maxIterNewton; nIter++)
-    {
-        const volScalarField pw
-        (
-            "pw",
-            pow(max(a*s, scalar(1e-12)), 0.687)
-        );
-        const volScalarField res("res", s*(1.0 + 0.15*pw) - S0);
+    volScalarField Kdrag
+    (
+        "Kdrag",
+        4.5*rho1*nu/sqr(AveR)
+       *max(1.0 + 0.15*pow(Reb, 0.687), (0.44/24.0)*Reb)
+    );
 
-        maxRel = gMax(((1.0 - hi)*mag(res)/(S0 + sm))().primitiveField());
+    volScalarField rDenom("rDenom", 1.0/(mByDt + Kdrag));
 
-        if (maxRel < tolNewton) break;
-
-        s -= res/(1.0 + 0.15*1.687*pw);
-        s = max(s, zeroV);
-    }
-
-    // 高 Re 側のセルを閉じた式の解で置き換える
-    s = hi*sN + (1.0 - hi)*s;
-
-    // 【超重要】ここで型宣言をせず、createFields.H のグローバルな Ks と Ksf に代入する！
-    Ks = s/(magGradp + dimensionedScalar("g", gradp.dimensions(), SMALL));
+    // Bs（圧力勾配に対する係数）: createFields.H のグローバルな Ks, Ksf に代入
+    Ks  = sqrt(limitedAlpha1)*rDenom;
     Ksf = fvc::interpolate(Ks);
 
-    // 面フラックス phiVs は面直交勾配 snGradp から直接計算する
-    phiVs = -Ksf * snGradp * mesh.magSf();
+    // 慣性による前時間ステップからの持ち越し分
+    phiVsHbyA = fvc::interpolate(mByDt*rDenom)*phiVs.oldTime();
+
+    forAll(phiVsHbyA.boundaryField(), patchi)
+    {
+        if (!mesh.boundary()[patchi].coupled())
+        {
+            phiVsHbyA.boundaryFieldRef()[patchi] = 0.0;
+        }
+    }
+
+    // 予測子（現在の p_rgh を使用）。UEqn の taus と MPEqn 以外の出力用。
+    // 圧力修正後の値は pEqn.H で同じ式により更新される。
+    phiVs = phiVsHbyA - Ksf*fvc::snGrad(p_rgh)*mesh.magSf();
 
     forAll(phiVs.boundaryField(), patchi)
     {
@@ -80,20 +80,21 @@
         }
     }
 
-    // セル中心 Vs を phiVs から再構成
     Vs = fvc::reconstruct(phiVs);
     Vs.correctBoundaryConditions();
 
     pcoeff = ((rho1 - rho2)/rho)*Vs;
-    Reb = (2.0*AveR)*mag(Vs)/nu;
+    Reb = 2.0*AveR*mag(Vs)/nu;
 
-    Info<< "Vs Newton: " << nIter << " iterations, max rel. residual = "
-        << maxRel << "  (C_D=" << CDhigh << " cells: "
-        << 100.0*fvc::domainIntegrate(hi).value()/gSum(mesh.V().field())
-        << " %)" << nl
-        << "max|gradp| = " << gMax(magGradp.primitiveField())
-        << "  max(S0) = " << gMax(S0.primitiveField())
-        << "  max(Ks) = " << gMax(Ks.primitiveField()) << nl
-        << "Re_b min = " << min(Reb).value() << "  max = " << max(Reb).value()
-        << "  max|Vs| = " << gMax(mag(Vs.primitiveField())) << " [m/s]" << endl;
+    // 慣性の効き具合: tau = mEff/K（緩和時間）と deltaT の比
+    volScalarField tauByDt("tauByDt", (mEff/Kdrag)/runTime.deltaT());
+
+    Info<< "Vs: CA = " << CA.value()
+        << "  tau/dt min = " << gMin(tauByDt.primitiveField())
+        << "  max = " << gMax(tauByDt.primitiveField()) << nl
+        << "    max(Ks) = " << gMax(Ks.primitiveField())
+        << "  Re_b min = " << min(Reb).value()
+        << "  max = " << max(Reb).value()
+        << "  max|Vs| = " << gMax(mag(Vs.primitiveField())) << " [m/s]"
+        << endl;
 }

@@ -146,19 +146,19 @@ int main(int argc, char *argv[])
 	// Averaged bubble radius
 	volScalarField AveR("AveR", ((N0_*r0_*r0_/3)+F1)/((N0_*r0_/3)+F0));
 
-        // --- Solving slip velocity equation
-        if (pimple.firstIter())
-        {
-            #include "VsEqn.H"
-        }
-        // --- Solving momentum equations
+        // --- 気泡モーメント (F0-F3) と体積分率・密度・質量流束の更新
             #include "MPEqn.H"
             limitedAlpha1 = min(max(alpha1, scalar(1e-8)), scalar(1));
-        
+
+            // 更新後の F0, F1 で平均気泡半径を更新（VsEqn と pEqn で使用）
+            AveR = ((N0_*r0_*r0_/3)+F1)/((N0_*r0_/3)+F0);
 
 //    Info<< "\DebugInfo_1\n" << endl;
-            
+
             interface.correct();
+
+        // --- 滑り速度（時間発展式）の係数と予測子: 外部反復ごとに更新
+            #include "VsEqn.H"
 
             #include "UEqn.H"
 
